@@ -11,7 +11,7 @@ mkdirSync(OUT, { recursive: true });
 const PORT = 4181;
 const BASE = `http://127.0.0.1:${PORT}`;
 
-const server = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
   cwd: ROOT, stdio: 'pipe', shell: true,
 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
