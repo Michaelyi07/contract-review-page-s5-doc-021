@@ -1,0 +1,256 @@
+{
+ "document_id": "doc-demo-0001",
+ "org_id": "org-demo-0001",
+ "site_id": "site-demo-0001",
+ "page_count": 12,
+ "pdf_url": "/mock/contract_12p.pdf",
+ "fields": [
+  {
+   "id": "f-01",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "甲方名称",
+   "group": "主体信息",
+   "value": "示例科技有限公司（虚构）",
+   "location": {
+    "source_page": 1,
+    "source_bboxes": [
+     {
+      "page": 1,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-02",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "乙方名称",
+   "group": "主体信息",
+   "value": "示例服务有限公司（虚构）",
+   "location": {
+    "source_page": 2,
+    "source_bboxes": [
+     {
+      "page": 2,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-03",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "统一社会信用代码",
+   "group": "主体信息",
+   "value": "91330100MA2XXXXX0X（虚构）",
+   "location": {
+    "source_page": 3,
+    "source_bboxes": [
+     {
+      "page": 3,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-04",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "服务起始日",
+   "group": "期限",
+   "value": "2026-01-01",
+   "location": {
+    "source_page": 4,
+    "source_bboxes": [
+     {
+      "page": 4,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-05",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "服务结束日",
+   "group": "期限",
+   "value": "2026-12-31",
+   "location": {
+    "source_page": 5,
+    "source_bboxes": [
+     {
+      "page": 5,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-06",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "含税金额",
+   "group": "金额",
+   "value": "¥120,000.00",
+   "location": {
+    "source_page": 6,
+    "source_bboxes": [
+     {
+      "page": 6,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-07",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "不含税金额",
+   "group": "金额",
+   "value": "¥113,207.55",
+   "location": {
+    "source_page": 7,
+    "source_bboxes": [
+     {
+      "page": 7,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-08",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "首期付款比例",
+   "group": "付款节点",
+   "value": "30%",
+   "location": {
+    "source_page": 8,
+    "source_bboxes": [
+     {
+      "page": 8,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-09",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "尾期付款比例",
+   "group": "付款节点",
+   "value": "40%",
+   "location": {
+    "source_page": 9,
+    "source_bboxes": [
+     {
+      "page": 9,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-10",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "会议室使用时长",
+   "group": "权益",
+   "value": "每月 8 小时",
+   "location": {
+    "source_page": 10,
+    "source_bboxes": [
+     {
+      "page": 10,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-11",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "专属客服",
+   "group": "权益",
+   "value": "1 名（虚构）",
+   "location": {
+    "source_page": 11,
+    "source_bboxes": [
+     {
+      "page": 11,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  },
+  {
+   "id": "f-12",
+   "org_id": "org-demo-0001",
+   "site_id": "site-demo-0001",
+   "name": "违约责任摘要",
+   "group": "条款摘要",
+   "value": "任一方违约需承担相应赔偿责任（虚构）",
+   "location": {
+    "source_page": 12,
+    "source_bboxes": [
+     {
+      "page": 12,
+      "x": 70,
+      "y": 186.0,
+      "w": 404,
+      "h": 18
+     },
+     {
+      "page": 12,
+      "x": 70,
+      "y": 206.0,
+      "w": 404,
+      "h": 18
+     }
+    ]
+   }
+  }
+ ]
+}
