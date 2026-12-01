@@ -8,8 +8,10 @@
     "dev": "vite --host 127.0.0.1 --port 4181",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
-    "evidence": "node tools/capture-evidence.mjs",
-    "evidence:perf": "node tools/capture-perf-panel.mjs"
+    "evidence": "node tools/capture-evidence.mjs && node tools/capture-perf-panel.mjs",
+    "evidence:perf": "node tools/capture-perf-panel.mjs",
+    "evidence:ac1-ac3": "node tools/capture-evidence.mjs",
+    "evidence:ac4-panel": "node tools/capture-perf-panel.mjs"
   },
   "dependencies": {
     "pdfjs-dist": "4.10.38",

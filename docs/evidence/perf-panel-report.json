@@ -1,5 +1,5 @@
 {
- "timestamp": "2026-12-01T06:56:02.970Z",
+ "timestamp": "2026-12-01T07:04:54.468Z",
  "base": "http://127.0.0.1:<port>/doc/contracts/doc-demo-0001-30p/review",
  "steps": [
   {
@@ -12,7 +12,7 @@
   },
   {
    "name": "devtools_open",
-   "url": "devtools://devtools/bundled/inspector.html?ws=127.0.0.1:<port>/devtools/page/2E59E1167136567"
+   "url": "devtools://devtools/bundled/inspector.html?ws=127.0.0.1:<port>/devtools/page/B6126FDA127ABE8"
   },
   {
    "name": "screencast_off",
@@ -65,7 +65,7 @@
   {
    "name": "screenshot",
    "file": "ac4_performance_panel.png",
-   "bytes": 86649
+   "bytes": 87411
   },
   {
    "name": "trace_saved",

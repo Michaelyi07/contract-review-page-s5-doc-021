@@ -73,7 +73,7 @@ DONE
    单点数字只是该文件的摘录，不作为结论依据。结论按分布成立：首屏始终远低于
    2000 ms，翻页常态 100–190 ms。
 
-## npm run evidence:perf（真实 DevTools Performance 面板录制，有头模式）
+## npm run evidence（一条命令 = AC1–AC4 全部证据，含 Performance 面板截图）
 
 脚本 `tools/capture-perf-panel.mjs`。**必须有头模式**（默认；`HEADLESS=1` 仅为排查用）：
 headless 下 DevTools 的 screencast 镜像会把 Performance 面板挤成 ~299 px 窄条、
@@ -102,9 +102,9 @@ DONE
 产物：`docs/evidence/ac4_performance_panel.png`（面板截图）、
 `docs/evidence/perf-panel-report.json`（机器可读步骤记录）。
 
-截图可读数值（由画面呈现，非 DOM 文本）：入库这一轮 **LCP 0.64 s / CLS 0.05**，
-Summary **Scripting 854 ms / Rendering 211 ms / Total 1 902 ms**。
-多轮实测 LCP 在 0.45–1.12 s 之间波动（0.45 / 0.52 / 0.64 / 0.65 / 0.83 / 1.12 s），
+截图可读数值（由画面呈现，非 DOM 文本）：入库这一轮 **LCP 0.46 s / CLS 0.05**，
+Summary **Scripting 781 ms / Rendering 150 ms / Total 1 665 ms**。
+多轮实测 LCP 在 0.45–1.12 s 之间波动（0.45 / 0.46 / 0.52 / 0.64 / 0.65 / 0.83 / 1.12 s），
 均远低于 2 s 阈值；文档以入库截图为准，不把某一轮的数字当固定值。
 
 ### 本机 DevTools 的五个坑（全部固化进脚本注释）
