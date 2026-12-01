@@ -1,4 +1,4 @@
-Delivery: public GitHub repository (anonymously retrievable), commit 618818e.
+Delivery: public GitHub repository (anonymously retrievable), commit @HEAD7@.
 
 The reviewed page /doc/contracts/:id/review is implemented as a two-pane React 18 + TypeScript workbench page (TDesign installed; the page itself uses native elements so the component tests are deterministic — noted in README). Left pane: PDF.js (pdfjs-dist 4.10.38, bundled locally, no overseas-data SDK) renders the original document, showing scanned pages as page images, with 50%-200% zoom (25% steps), page turning, a jump-to-page input, and a thumbnail navigation rail. Right pane: the field table grouped 主体信息 / 期限 / 金额 / 付款节点 / 权益 / 条款摘要 (order terms kept verbatim), each row showing value_normalized and flags. All data is fictional (mock contract text says so on page 1); no customer name; no keys; config env-only.
 

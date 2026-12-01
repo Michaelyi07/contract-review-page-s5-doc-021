@@ -18,6 +18,10 @@ export async function loadPdf(url: string): Promise<LoadedPdf> {
   return { doc, pageCount: doc.numPages };
 }
 
+/** Current pdf.js render task, so a newer page/scale render can cancel the
+ *  previous in-flight one (prevents stale-page overwrite on fast paging). */
+let currentRenderTask: { cancel: () => void } | null = null;
+
 export async function renderPage(
   doc: pdfjsLib.PDFDocumentProxy,
   pageNum: number,
@@ -25,13 +29,26 @@ export async function renderPage(
   scale: number,
   textLayerDiv?: HTMLDivElement,
 ): Promise<void> {
+  currentRenderTask?.cancel();
+  currentRenderTask = null;
   const page = await doc.getPage(pageNum);
   const viewport = page.getViewport({ scale });
   canvas.width = Math.floor(viewport.width);
   canvas.height = Math.floor(viewport.height);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas 2d context unavailable');
-  await page.render({ canvasContext: ctx, viewport }).promise;
+  const task = page.render({ canvasContext: ctx, viewport });
+  currentRenderTask = task;
+  try {
+    await task.promise;
+  } catch (e) {
+    if (e instanceof pdfjsLib.RenderingCancelledException || String(e).includes('cancel')) {
+      return; // superseded by a newer render
+    }
+    throw e;
+  } finally {
+    if (currentRenderTask === task) currentRenderTask = null;
+  }
   if (textLayerDiv) {
     // Official pdf.js text layer (v4 API): real selectable text aligned with canvas.
     textLayerDiv.innerHTML = '';

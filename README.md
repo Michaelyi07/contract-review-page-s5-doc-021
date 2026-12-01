@@ -17,7 +17,7 @@ npm install
 npm run test      # Vitest 11 tests (AC1/AC2/AC3 + J/K + 缩放翻页)
 npm run build     # tsc --noEmit && vite build
 npm run dev       # http://127.0.0.1:4181
-npm run evidence  # 系统Chrome + playwright-core → docs/evidence/（截图/录屏/性能）
+npm run evidence  # 系统Chrome + playwright-core → docs/evidence/（先 npm run build；AC4 在 vite preview 生产构建上测）
 ```
 
 Environment used for the verification below: Windows 10 (win32), Node v22.22.2,
@@ -30,7 +30,7 @@ Chrome (version in `docs/evidence/capture-report.json`).
 | 文件 | 用途 |
 |---|---|
 | `src/ReviewPage.tsx` | 双栏主组件（预览/字段表/联动/快捷键/框选菜单） |
-| `src/pdfLayer.ts` | pdf.js 加载/渲染 + v4 `TextLayer` 真实文字层 + 选区→bbox 换算 |
+| `src/pdfLayer.ts` | pdf.js 加载/渲染 + v4 `TextLayer` 真实文字层 + 选区→bbox 换算（anchor/focus 均校验在层内） |
 | `src/mockApi.ts` | DOC-020 响应结构 mock + `updateFieldLocation`（PATCH 挂点） |
 | `src/types.ts` | 数据模型（`source_page` / `source_bboxes` / `location` 订单原词） |
 | `src/styles.css` | 双栏布局与高亮样式 |
@@ -66,12 +66,17 @@ Chrome (version in `docs/evidence/capture-report.json`).
    字段行选中）、录屏 `ac3_selection_patch_demo.webm`（真实鼠标拖选全流程）。
    组件测试 3 tests（含 mockApi 契约与菜单交互）。
 4. **30 页 mock 合同首屏可见时间 ≤ 2 秒（Performance 面板截图）**
-   capture-report：`AC4_first_screen {stopwatch_ms:1235, pages:30,
-   threshold_ms:2000}`；翻页 `page_turn {ms:14, threshold_ms:300}`。
-   截图 `ac4_30page_first_screen.png`；CDP timeline trace
-   `ac4_performance_trace.json`（318 events，devtools.timeline）。
-   测法：Playwright 路由把 pdf_url 换成 30 页文件，`domcontentloaded` 起表，
-   canvas 首屏像素非空即停表（CDP Performance + stopwatch 双口径）。
+   capture-report：`AC4_first_screen {stopwatch_ms:1236, pages_observed:30,
+   pdf_request_url:…/mock/contract_30p.pdf, threshold_ms:2000}`；
+   翻页 `page_turn {ms:8, threshold_ms:300}`。
+   截图 `ac4_30page_first_screen.png`（工具栏可见 "/ 30"，PDF 首行
+   "page 1 / 30"，30 个缩略图）；CDP timeline trace
+   `ac4_performance_trace.json`（290 events，devtools.timeline）。
+   测法：`npm run build` 后在 **vite preview（生产构建）** 上测；
+   经 sessionStorage 覆盖（`pdf_url_override`，src/mockApi.ts 读取）加载
+   30 页文件；`domcontentloaded` 起表，canvas 首屏像素非空即停表；
+   capture-report 同时记录实际发出的 PDF 请求 URL（contract_30p.pdf）
+   与缩略图数量（30），双重证明被测对象是 30 页文件。
 
 ## Integration points（对接点）
 
