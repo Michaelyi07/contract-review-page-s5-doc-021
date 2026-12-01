@@ -1,6 +1,6 @@
 {
- "timestamp": "2026-12-01T03:28:21.250Z",
- "base": "http://127.0.0.1:4181/doc/contracts/doc-demo-0001/review",
+ "timestamp": "2026-12-01T05:01:58.024Z",
+ "base": "http://127.0.0.1:<port>/doc/contracts/doc-demo-0001/review",
  "steps": [
   {
    "name": "app_loaded",
@@ -12,7 +12,7 @@
   },
   {
    "name": "devtools_open",
-   "url": "devtools://devtools/bundled/inspector.html?ws=127.0.0.1:9347/devtools/page/7DDA9F0529704CC"
+   "url": "devtools://devtools/bundled/inspector.html?ws=127.0.0.1:<port>/devtools/page/7BB7AC4B08207D3"
   },
   {
    "name": "screencast_off",
@@ -40,7 +40,7 @@
   {
    "name": "screenshot",
    "file": "ac4_performance_panel.png",
-   "bytes": 118905
+   "bytes": 95451
   },
   {
    "name": "trace_saved",

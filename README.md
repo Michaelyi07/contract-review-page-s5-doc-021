@@ -74,9 +74,11 @@ div），为确保测试能定位到真正可输入的框，保留原生 input �
    组件测试 3 tests（含 mockApi 契约与菜单交互）。
 4. **30 页 mock 合同首屏可见时间 ≤ 2 秒（Performance 面板截图）**
    截图 `ac4_performance_panel.png` —— **真实 DevTools Performance 面板**录制的
-   首屏加载火焰图：可见 Frames/Main 轨道、FCP/DCL/LCP 标记线，右栏 Insights
-   给出 LCP 0.69 s / CLS 0.02，下方 Summary 给出耗时分解
-   （Scripting 842 ms / Rendering 169 ms / Total 1 043 ms）。
+   首屏加载火焰图：可见 Network/Frames/Main 轨道与 FCP/DCL/LCP 标记线，
+   下方 Summary 给出耗时分解（Scripting 921 ms / Rendering 197 ms /
+   Total 3 103 ms，覆盖录制范围内含后续动作，故大于首屏 20xx ms 的量级）。
+   注：该截图录制时 Insights 侧栏处于收起状态，因此图中不显示 LCP/CLS 数值；
+   LCP 由下方 capture-report 的 FCP 与首屏秒表佐证，不引用截图里没有的数字。
    **权威数值以入库的 `docs/evidence/capture-report.json` 为准**（机器可读，
    每项含步骤名/实测值/阈值）。该文件记录的这一轮：
    `AC4_first_screen {stopwatch_ms:889, FCP_ms:352, TTFB_ms:11, LCP_ms:null,

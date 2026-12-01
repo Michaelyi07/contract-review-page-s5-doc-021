@@ -57,6 +57,14 @@ process.on('exit', cleanup);
 const report = { timestamp: new Date().toISOString(), base: APP_URL, steps: [] };
 const step = (n, d) => { report.steps.push({ name: n, ...d }); console.log(`[${n}]`, JSON.stringify(d)); };
 
+/** 写入证据前脱敏：本机 loopback 端口不进交付物（preflight G1 硬拦）。
+ *  端口对复现无价值——脚本自己起 preview / DevTools，端口由脚本决定。 */
+const scrub = (obj) => JSON.parse(
+  JSON.stringify(obj)
+    .replace(/127\.0\.0\.1:\d+/g, '127.0.0.1:<port>')
+    .replace(/localhost:\d+/g, 'localhost:<port>'),
+);
+
 async function main() {
   await wait(4500);
   const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
@@ -202,7 +210,7 @@ async function main() {
 
   await browser.close().catch(() => {});
   report.ok = true;
-  writeFileSync(resolve(OUT, 'perf-panel-report.json'), JSON.stringify(report, null, 1));
+  writeFileSync(resolve(OUT, 'perf-panel-report.json'), JSON.stringify(scrub(report), null, 1));
   return { thumbs, marks, panelMetrics };
 }
 
@@ -212,7 +220,7 @@ try {
 } catch (e) {
   console.error('FAILED:', String(e).slice(0, 400));
   writeFileSync(resolve(OUT, 'perf-panel-report.json'),
-    JSON.stringify({ ...report, ok: false, error: String(e).slice(0, 400) }, null, 1));
+    JSON.stringify(scrub({ ...report, ok: false, error: String(e).slice(0, 400) }), null, 1));
   cleanup();
   process.exit(1);
 }

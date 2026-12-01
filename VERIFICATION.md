@@ -55,7 +55,7 @@ DONE
    `FirstContentfulPaint`，headless 下该指标不存在。改为读浏览器原生
    `performance.getEntriesByType('paint')`，本文件记录的这一轮 FCP 352 ms。
    （`LCP_ms` 仍为 null 属正常：LCP 要等页面交互/可见性变化才上报，
-    headless 首屏静态加载阶段拿不到；面板录制里能读到 LCP 0.69 s，见下节。）
+    headless 首屏静态加载阶段拿不到，故如实写 null；首屏结论由秒表 + FCP 支撑。）
 3. **翻页 8 ms 的假阴性 → 又发现第二个假信号**：旧版计时器在 `click()`
    之后启动，且等待条件是「画布底部有像素」（旧帧本来就满足，立刻返回）。
    改为计时覆盖点击后，又踩到第二个坑：用「canvas 尺寸变了」判断新页画完，
@@ -95,8 +95,11 @@ DONE
 `docs/evidence/perf-panel-report.json`。
 
 面板截图里可直接读到（属面板渲染值，DOM 取不到，故 report 里那两个字段
-如实写 null，不编造）：**LCP 0.69 s / CLS 0.02**；
-Summary 耗时分解 **Scripting 842 ms / Rendering 169 ms / Total 1 043 ms**。
+如实写 null，不编造）。
+截图可读到的 Summary 耗时分解：**Scripting 921 ms / Rendering 197 ms /
+Total 3 103 ms**（该 Total 覆盖整个录制窗口含后续动作，不是首屏时间；
+首屏时间是 capture-report 里的 stopwatch/FCP）。该轮录制时 Insights 侧栏
+处于收起状态，LCP/CLS 数值不在图内，故本文不引用这两个数字。
 
 ### 本机 DevTools 的三个坑（已固化进脚本注释）
 1. `devtools://` 前端拒绝任何带 query 的导航（`net::ERR_INVALID_URL`）。
