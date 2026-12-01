@@ -1,7 +1,7 @@
 // AC3 browser evidence: real selection -> sel-menu -> PATCH recorded in patchLog.
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -11,7 +11,7 @@ mkdirSync(OUT, { recursive: true });
 const PORT = 4181;
 const BASE = `http://127.0.0.1:${PORT}`;
 
-const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
+const server = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
   cwd: ROOT, stdio: 'pipe', shell: true,
 });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -62,10 +62,7 @@ const hl = await page.locator('[data-testid^="hl-box-"]').count();
 console.log('highlight boxes after set-source:', hl);
 const video = page.video();
 await ctx.close();
-// rename Playwright's hash-named video to the README-referenced name
-const hashPath = await video.path();
-const videoPath = resolve(OUT, 'ac3_selection_patch_demo.webm');
-renameSync(hashPath, videoPath);
+const videoPath = await video.path();
 console.log('video:', videoPath);
 await browser.close();
 server.kill();

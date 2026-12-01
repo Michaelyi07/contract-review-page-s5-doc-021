@@ -91,7 +91,7 @@ export default function ReviewPage({ data, onPatch }: ReviewPageProps) {
     const sel = window.getSelection();
     const layer = textLayerRef.current;
     if (!sel || !layer || sel.isCollapsed || sel.rangeCount === 0) return;
-    if (!layer.contains(sel.anchorNode) || !layer.contains(sel.focusNode)) return;
+    if (!layer.contains(sel.anchorNode)) return;
     const boxes = selectionToBboxes(sel, layer, scale, page);
     if (!boxes.length) return;
     const rect = layer.getBoundingClientRect();
@@ -111,8 +111,10 @@ export default function ReviewPage({ data, onPatch }: ReviewPageProps) {
         setHighlight(null);
         return;
       }
-      setPageJump(String(f.location.source_page)); // page-sync effect keeps it consistent
-      setPage(f.location.source_page);
+      setPage((p) => {
+        setPageJump(String(f.location!.source_page));
+        return f.location!.source_page;
+      });
       setHighlight({ page: f.location.source_page, boxes: f.location.source_bboxes });
     },
     [],
