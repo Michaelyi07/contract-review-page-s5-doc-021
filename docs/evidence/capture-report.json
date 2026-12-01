@@ -1,6 +1,6 @@
 {
  "base": "http://127.0.0.1:4181",
- "timestamp": "2026-11-30T16:14:32.494Z",
+ "timestamp": "2026-11-30T23:28:24.620Z",
  "steps": [
   {
    "name": "server",
@@ -26,20 +26,21 @@
   },
   {
    "name": "AC4_first_screen",
-   "stopwatch_ms": 1039,
+   "stopwatch_ms": 656,
    "FCP_ms": null,
-   "pages": 30,
+   "pages_observed": 30,
+   "pdf_request_url": "http://127.0.0.1:4181/mock/contract_30p.pdf",
    "threshold_ms": 2000
   },
   {
    "name": "page_turn",
-   "ms": 6,
+   "ms": 8,
    "threshold_ms": 300
   },
   {
    "name": "trace",
    "file": "ac4_performance_trace.json",
-   "events": 275
+   "events": 326
   }
  ],
  "ok": true
