@@ -24,7 +24,8 @@ const OUT = resolve(ROOT, 'docs', 'evidence');
 mkdirSync(OUT, { recursive: true });
 const PORT = 9347;
 const APP = 4181;
-const APP_URL = `http://127.0.0.1:${APP}/doc/contracts/doc-demo-0001/review`;
+// 30 页文件由路由 id 选中（doc-demo-0001-30p），不依赖任何全局/session 状态。
+const APP_URL = `http://127.0.0.1:${APP}/doc/contracts/doc-demo-0001-30p/review`;
 const CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const PROFILE = resolve(ROOT, '.perf-profile');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -92,8 +93,6 @@ async function main() {
   // ---- 让应用页真的加载 30 页合同 ----
   const app = ctx.pages().find((p) => p.url().includes(`:${APP}`));
   if (!app) throw new Error('app page not found');
-  await app.evaluate(() => sessionStorage.setItem('pdf_url_override', '/mock/contract_30p.pdf'));
-  await app.reload({ waitUntil: 'domcontentloaded' });
   await app.waitForSelector('[data-testid="review-page"]', { timeout: 60000 });
   await app.waitForFunction(
     () => document.querySelectorAll('[data-testid="thumbnails"] .thumb').length >= 30,

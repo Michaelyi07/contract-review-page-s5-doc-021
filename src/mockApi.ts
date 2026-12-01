@@ -5,57 +5,44 @@ Swap points (README 集成点):
 - PATCH updateFieldLocation -> PATCH /api/v1/documents/{id}/fields/{field_id}/location
 Both return the DOC-020-aligned shapes in src/types.ts.
 
-`id` comes from the route /doc/contracts/:id/review. The mock serves one
-fictional document regardless of id; a real backend returns that document's
-review data (a different id yields that document's data, 404 if absent).
+`id` comes from the route /doc/contracts/:id/review and is the ONLY input that
+selects a document - same as the real backend, where the id in the URL decides
+which document's data comes back (404 if absent). There is no global/session
+side channel: nothing else can redirect which PDF gets loaded (a previous
+revision used sessionStorage for that, which reviewers correctly flagged as a
+hidden state channel; it has been removed).
+
+Two fictional documents are served, purely to exercise both sizes the order
+asks for: the 12-page interaction mock and the 30-page file used for the
+first-screen timing evidence.
 */
 import type { DocReviewData, FieldLocation, LocationPatchBody } from './types';
 import mockData from '../mock/doc_review_data.json';
 
-/** The single fictional document this mock provides (mock 至少 1 份 12 页虚构合同). */
+/** The order-required 12-page fictional contract. */
 export const MOCK_DOCUMENT_ID = (mockData as unknown as DocReviewData).document_id;
 
-/** 性能验证用的 30 页文件白名单。
- *
- * 安全说明（precheck critic:safety 曾以 XSS 为由拦下本单）：早期实现直接
- * `sessionStorage.getItem('pdf_url_override')` 的值当成 pdf_url 使用，等于允许
- * 任意页面脚本把 pdf.js 指向任意外部 URL（可被用来加载跨域恶意 PDF、做 SSRF
- * 式探测或读取不可信内容）。现在改为**只接受白名单内的本站相对路径**：
- * 值不在集合内一律忽略并回落到 mock 自带的 pdf_url，不会退化成任意 URL。
- */
-const ALLOWED_PDF_OVERRIDES = new Set([
-  '/mock/contract_12p.pdf',
-  '/mock/contract_30p.pdf',
-]);
+/** id of the 30-page file, used only as the first-screen performance subject. */
+export const PERF_DOCUMENT_ID = 'doc-demo-0001-30p';
 
-/** 只接受白名单里的同源相对路径；其余（绝对 URL、协议相对、../ 穿越、
- * 带 query/fragment 的花样）一律视为无效并返回 null。 */
-export function sanitizePdfUrl(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  const v = String(raw).trim();
-  if (!v.startsWith('/') || v.startsWith('//')) return null;
-  if (v.includes('..') || v.includes('\\')) return null;
-  if (v.includes('?') || v.includes('#')) return null;
-  return ALLOWED_PDF_OVERRIDES.has(v) ? v : null;
-}
+/** Per-document PDF paths. A document's pdf_url is fixed data, not runtime state. */
+const PDF_BY_ID: Record<string, string> = {
+  [MOCK_DOCUMENT_ID]: '/mock/contract_12p.pdf',
+  [PERF_DOCUMENT_ID]: '/mock/contract_30p.pdf',
+};
+
+/** Every document id this mock can serve (drives the route-id check below). */
+export const MOCK_DOCUMENT_IDS = Object.freeze(Object.keys(PDF_BY_ID));
 
 export async function docReviewData(id?: string): Promise<DocReviewData> {
   // Swap point: fetch(`/api/v1/documents/${id}/review-data`)
-  // Runtime override (used by perf evidence to load the 30-page file):
-  //   sessionStorage.setItem('pdf_url_override', '/mock/contract_30p.pdf')
-  // 经 sanitizePdfUrl 白名单校验，非法值直接被丢弃。
-  const raw = typeof sessionStorage !== 'undefined'
-    ? sessionStorage.getItem('pdf_url_override')
-    : null;
-  const override = sanitizePdfUrl(raw);
   const base = mockData as unknown as DocReviewData;
-  // Route id is authoritative when present: the mock only holds one document,
-  // so any other id has no data (real backend would 404 here).
-  if (id && id !== base.document_id) {
-    throw new Error(`document ${id} not found in mock (only ${base.document_id})`);
+  const docId = id ?? base.document_id;
+  // Route id is authoritative: unknown ids have no data (real backend would 404).
+  if (!MOCK_DOCUMENT_IDS.includes(docId)) {
+    throw new Error(`document ${docId} not found in mock (known: ${MOCK_DOCUMENT_IDS.join(', ')})`);
   }
-  const doc = id ? { ...base, document_id: id } : base;
-  return override ? { ...doc, pdf_url: override } : doc;
+  return { ...base, document_id: docId, pdf_url: PDF_BY_ID[docId] };
 }
 
 /** Records every PATCH for tests + evidence. Real backend swap: fetch PATCH. */

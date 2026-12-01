@@ -102,9 +102,9 @@ DONE
 产物：`docs/evidence/ac4_performance_panel.png`（面板截图）、
 `docs/evidence/perf-panel-report.json`（机器可读步骤记录）。
 
-截图可读数值（由画面呈现，非 DOM 文本）：入库这一轮 **LCP 0.45 s / CLS 0.05**，
-Summary **Scripting 758 ms / Rendering 136 ms / Total 1 581 ms**。
-多轮实测 LCP 在 0.45–1.12 s 之间波动（0.45 / 0.52 / 0.65 / 0.83 / 1.12 s），
+截图可读数值（由画面呈现，非 DOM 文本）：入库这一轮 **LCP 0.64 s / CLS 0.05**，
+Summary **Scripting 854 ms / Rendering 211 ms / Total 1 902 ms**。
+多轮实测 LCP 在 0.45–1.12 s 之间波动（0.45 / 0.52 / 0.64 / 0.65 / 0.83 / 1.12 s），
 均远低于 2 s 阈值；文档以入库截图为准，不把某一轮的数字当固定值。
 
 ### 本机 DevTools 的五个坑（全部固化进脚本注释）

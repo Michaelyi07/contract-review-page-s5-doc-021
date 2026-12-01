@@ -1,6 +1,6 @@
 {
  "base": "http://127.0.0.1:<port>",
- "timestamp": "2026-12-01T04:37:06.406Z",
+ "timestamp": "2026-12-01T06:55:17.301Z",
  "steps": [
   {
    "name": "server",
@@ -27,10 +27,10 @@
   },
   {
    "name": "AC4_first_screen",
-   "stopwatch_ms": 889,
-   "FCP_ms": 352,
+   "stopwatch_ms": 645,
+   "FCP_ms": 264,
    "LCP_ms": null,
-   "TTFB_ms": 11,
+   "TTFB_ms": 13,
    "pages_observed": 30,
    "pdf_request_url": "http://127.0.0.1:<port>/mock/contract_30p.pdf",
    "threshold_ms": 2000,
@@ -38,33 +38,23 @@
   },
   {
    "name": "page_turn",
-   "ms": 126,
-   "ms_min": 108,
-   "ms_median": 126,
-   "ms_max": 186,
+   "ms": 112,
+   "ms_min": 93,
+   "ms_median": 112,
+   "ms_max": 217,
    "samples": [
     {
-     "ms": 186,
+     "ms": 217,
      "from": 1,
      "to": 2
     },
     {
-     "ms": 126,
+     "ms": 149,
      "from": 1,
      "to": 2
     },
     {
-     "ms": 110,
-     "from": 1,
-     "to": 2
-    },
-    {
-     "ms": 109,
-     "from": 1,
-     "to": 2
-    },
-    {
-     "ms": 142,
+     "ms": 93,
      "from": 1,
      "to": 2
     },
@@ -74,7 +64,17 @@
      "to": 2
     },
     {
-     "ms": 165,
+     "ms": 112,
+     "from": 1,
+     "to": 2
+    },
+    {
+     "ms": 108,
+     "from": 1,
+     "to": 2
+    },
+    {
+     "ms": 130,
      "from": 1,
      "to": 2
     }
@@ -87,7 +87,7 @@
   {
    "name": "trace",
    "file": "ac4_performance_trace.json",
-   "events": 479
+   "events": 588
   }
  ],
  "ok": true

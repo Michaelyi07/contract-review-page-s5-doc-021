@@ -8,7 +8,7 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ReviewPage from '../src/ReviewPage';
 import { mockData } from './helpers';
-import { MOCK_DOCUMENT_ID, sanitizePdfUrl, docReviewData } from '../src/mockApi';
+import { MOCK_DOCUMENT_ID, MOCK_DOCUMENT_IDS, PERF_DOCUMENT_ID, docReviewData } from '../src/mockApi';
 vi.mock('../src/pdfLayer', async () => {
   const { pdfLayerMock } = await import('./pdfLayerFactory');
   return pdfLayerMock;
@@ -269,42 +269,34 @@ describe('订单点名：TDesign 真实使用 / 路由 / 缩略图', () => {
   });
 });
 
-describe('安全：pdf_url 覆盖白名单（precheck critic:safety 拦下项的回归测试）', () => {
-  const orig = '/mock/contract_12p.pdf';
-
-  it('接受白名单内的本站相对路径', () => {
-    expect(sanitizePdfUrl('/mock/contract_30p.pdf')).toBe('/mock/contract_30p.pdf');
-    expect(sanitizePdfUrl('/mock/contract_12p.pdf')).toBe('/mock/contract_12p.pdf');
+describe('安全：路由 id 是唯一选文依据，无 sessionStorage 侧通道', () => {
+  it('12 页与 30 页文档各自返回自己的 pdf_url', async () => {
+    const a = await docReviewData(MOCK_DOCUMENT_ID);
+    const b = await docReviewData(PERF_DOCUMENT_ID);
+    expect(a.pdf_url).toBe('/mock/contract_12p.pdf');
+    expect(b.pdf_url).toBe('/mock/contract_30p.pdf');
+    expect(a.document_id).not.toBe(b.document_id);
   });
 
-  it('拒绝绝对 URL / 协议相对 / 跨域 / 穿越 / 带 query 的所有花样', () => {
-    const bad = [
-      'http://evil.example/x.pdf',
-      'https://evil.example/x.pdf',
-      '//evil.example/x.pdf',
-      'javascript:alert(1)',
-      'data:application/pdf;base64,AAAA',
-      '/mock/../../etc/passwd',
-      '/mock/contract_30p.pdf?x=1',
-      '/mock/contract_30p.pdf#frag',
-      '\\\\evil\\share\\x.pdf',
-      '/mock/other.pdf',
-      '',
-    ];
-    for (const v of bad) expect(sanitizePdfUrl(v)).toBeNull();
+  it('未知 id 一律报错，不会被任何全局状态改写成别的文档', async () => {
+    await expect(docReviewData('no-such-doc')).rejects.toThrow(/not found in mock/);
   });
 
-  it('docReviewData 丢弃非法覆盖值，回落到 mock 自带 pdf_url', async () => {
+  it('sessionStorage 里的 pdf_url_override 不再有任何效果（通道已删除）', async () => {
+    // 早期实现把 sessionStorage 当覆盖入口，评审指出这是隐藏状态通道（可被
+    // 任意页面脚本写入）。现在选文只认路由 id，故写入后结果必须不变。
     sessionStorage.setItem('pdf_url_override', 'https://evil.example/x.pdf');
     const d = await docReviewData(MOCK_DOCUMENT_ID);
-    expect(d.pdf_url).toBe(orig);
+    expect(d.pdf_url).toBe('/mock/contract_12p.pdf');
+    sessionStorage.removeItem('pdf_url_override');
+
+    sessionStorage.setItem('pdf_url_override', '/mock/contract_30p.pdf');
+    const same = await docReviewData(MOCK_DOCUMENT_ID);
+    expect(same.pdf_url).toBe('/mock/contract_12p.pdf');
     sessionStorage.removeItem('pdf_url_override');
   });
 
-  it('docReviewData 只在白名单值上生效', async () => {
-    sessionStorage.setItem('pdf_url_override', '/mock/contract_30p.pdf');
-    const d = await docReviewData(MOCK_DOCUMENT_ID);
-    expect(d.pdf_url).toBe('/mock/contract_30p.pdf');
-    sessionStorage.removeItem('pdf_url_override');
+  it('pdf_url 只取自已定义的映射，不接受外部拼接', () => {
+    expect(MOCK_DOCUMENT_IDS).toEqual([MOCK_DOCUMENT_ID, PERF_DOCUMENT_ID]);
   });
 });

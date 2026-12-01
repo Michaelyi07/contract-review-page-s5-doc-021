@@ -15,6 +15,8 @@ const PORT = 4181;
 const BASE = `http://127.0.0.1:${PORT}`;
 // 订单点名的页面路径。M2 加了路由后 `/` 渲染的是导航页，必须直接进路由地址。
 const REVIEW_URL = `${BASE}/doc/contracts/doc-demo-0001/review`;
+// 30 页性能验证文件用**另一个文档 id**走同一条路由选文（不再用 sessionStorage 覆盖）。
+const PERF_URL = `${BASE}/doc/contracts/doc-demo-0001-30p/review`;
 
 /** 写入证据前脱敏：把本机 loopback 的具体端口换成 <port>。
  *
@@ -133,10 +135,6 @@ const p2 = await ctx2.newPage();
 const cdp = await ctx2.newCDPSession(p2);
 await cdp.send('Performance.enable');
 
-// Prime sessionStorage before the app bundle runs (init script runs first).
-await p2.addInitScript(() => {
-  window.sessionStorage.setItem('pdf_url_override', '/mock/contract_30p.pdf');
-});
 // Observe the actual PDF request to prove the 30-page file was loaded.
 let pdfRequestUrl = null;
 p2.on('request', (req) => {
@@ -145,7 +143,7 @@ p2.on('request', (req) => {
 });
 
 const t0 = Date.now();
-await p2.goto(REVIEW_URL, { waitUntil: 'domcontentloaded' });
+await p2.goto(PERF_URL, { waitUntil: 'domcontentloaded' });
 await p2.waitForSelector('[data-testid="review-page"]', { timeout: 30000 });
 // first-screen = page canvas painted: wait for canvas non-blank via CDP screenshot timing
 await p2.waitForFunction(() => {
