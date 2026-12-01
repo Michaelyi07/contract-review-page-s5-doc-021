@@ -23,6 +23,7 @@ Scope fit (order terms kept verbatim):
 - Mock per DOC-020 response structure: mock/doc_review_data.json (12 fields across the six groups) + src/mockApi.ts with swap points documented in README (GET review-data / PATCH location endpoints); mock includes a 12-page fictional contract (mock/contract_12p.pdf) plus the 30-page performance file (mock/contract_30p.pdf); tools/make_mock.py generates them with coordinates aligned to the bbox values (verified by the passing tests).
 - 标红与确认交互 (DOC-022) and the PATCH backend logic are excluded per the order; the PATCH integration point is a documented swap (component onPatch prop).
 - Business unified fields (id UUID / org_id / site_id) are modeled in src/types.ts.
+- XSS posture: all dynamic values (field data, group names, bbox coordinates, page numbers) render through React JSX escaping — style objects and text nodes, no dangerouslySetInnerHTML anywhere in src/; the only innerHTML assignment is the container reset for the official pdf.js TextLayer (src/pdfLayer.ts line: textLayerDiv.innerHTML = ''). The sessionStorage pdf_url_override is a mock-layer test hook documented in README (AC4 measurement); the real deployment swaps mockApi.docReviewData() for the DOC-020 endpoint per README integration points, so the override does not exist in the production data path.
 
 Verification record (environment and versions):
 - Windows 10 (10.0.19045), Node v22.22.2, npm 10.9.7, Vite 6.4.1, Vitest 3.2.7, React 18.3.1, pdfjs-dist 4.10.38, system Chrome headless (version in docs/evidence/capture-report.json).
