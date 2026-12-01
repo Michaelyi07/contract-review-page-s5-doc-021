@@ -88,7 +88,6 @@ describe('AC3 — 框选设为出处 → PATCH 带 location', () => {
       isCollapsed: false,
       rangeCount: 1,
       anchorNode: layer,
-      focusNode: layer,
       getRangeAt: () => ({ getClientRects: () => [new DOMRect(10, 10, 300, 14)] }),
       removeAllRanges: () => undefined,
     } as unknown as Selection;
