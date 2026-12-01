@@ -63,6 +63,24 @@ export async function renderPage(
   }
 }
 
+/** Render one page into a thumbnail canvas (缩略图导航用).
+ *  Kept separate from renderPage so thumbnailing cannot cancel or corrupt the
+ *  main-page render task, and so it can run at a much smaller scale. */
+export async function renderThumbnail(
+  doc: pdfjsLib.PDFDocumentProxy,
+  pageNum: number,
+  canvas: HTMLCanvasElement,
+  scale: number,
+): Promise<void> {
+  const page = await doc.getPage(pageNum);
+  const viewport = page.getViewport({ scale });
+  canvas.width = Math.max(1, Math.floor(viewport.width));
+  canvas.height = Math.max(1, Math.floor(viewport.height));
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('canvas 2d context unavailable');
+  await page.render({ canvasContext: ctx, viewport }).promise;
+}
+
 /** pdf.js text-layer selection → our SourceBbox[] (viewport units, scale 1).
  *  Walks the selection's client rects; each rect is converted from screen px
  *  to PDF units via the current render scale. Origin = top-left of the text

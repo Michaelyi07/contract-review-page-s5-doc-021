@@ -10,6 +10,8 @@ const OUT = resolve(ROOT, 'docs', 'evidence');
 mkdirSync(OUT, { recursive: true });
 const PORT = 4181;
 const BASE = `http://127.0.0.1:${PORT}`;
+// 订单点名的页面路径（`/` 是导航页）
+const REVIEW_URL = `${BASE}/doc/contracts/doc-demo-0001/review`;
 
 const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'], {
   cwd: ROOT, stdio: 'pipe', shell: true,
@@ -35,7 +37,7 @@ const patchBodies = [];
 page.on('request', (req) => {
   if (req.method() === 'PATCH') patchBodies.push(req.postData());
 });
-await page.goto(BASE + '/', { waitUntil: 'networkidle' });
+await page.goto(REVIEW_URL, { waitUntil: 'networkidle' });
 await page.waitForSelector('[data-testid="review-page"]');
 await wait(2000);
 
