@@ -4,5 +4,7 @@ dist/
 .perf-profile/
 # 采集脚本的中间产物：Playwright 自动命名的录屏（正式录屏由脚本 saveAs 成固定名）
 docs/evidence/[0-9a-f][0-9a-f][0-9a-f][0-9a-f]*.webm
-# 平台提交流程文件（precheck/submit 脚本与回执），不属于交付物
-evidence/
+# 平台提交流程文件（precheck/submit 脚本与回执），不属于交付物。
+# 必须带前导 /：写成 `evidence/` 会连 docs/evidence/ 一起匹配掉
+# （曾因此让 AC4 面板截图与 perf-panel-report 没能入库）。
+/evidence/

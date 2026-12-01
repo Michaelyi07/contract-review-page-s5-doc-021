@@ -1,0 +1,52 @@
+{
+ "timestamp": "2026-12-01T03:28:21.250Z",
+ "base": "http://127.0.0.1:4181/doc/contracts/doc-demo-0001/review",
+ "steps": [
+  {
+   "name": "app_loaded",
+   "thumbnails": 30,
+   "total_pages": {
+    "page_jump": null,
+    "label_match": "30"
+   }
+  },
+  {
+   "name": "devtools_open",
+   "url": "devtools://devtools/bundled/inspector.html?ws=127.0.0.1:9347/devtools/page/7DDA9F0529704CC"
+  },
+  {
+   "name": "screencast_off",
+   "mirror_was_on": "already off",
+   "mirror_removed": true
+  },
+  {
+   "name": "panel_timeline",
+   "local_metrics_cards": 1
+  },
+  {
+   "name": "record_started",
+   "button": "Record and reload (Ctrl+Shift+E)"
+  },
+  {
+   "name": "record_done",
+   "markers": 3,
+   "note": "flame chart tracks render to canvas, not innerText"
+  },
+  {
+   "name": "panel_metrics",
+   "LCP": null,
+   "CLS": null
+  },
+  {
+   "name": "screenshot",
+   "file": "ac4_performance_panel.png",
+   "bytes": 118905
+  },
+  {
+   "name": "trace_saved",
+   "file": null,
+   "note": "no download event (headless)"
+  }
+ ],
+ "ok": true
+}
