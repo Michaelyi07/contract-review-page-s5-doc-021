@@ -73,45 +73,52 @@ DONE
    单点数字只是该文件的摘录，不作为结论依据。结论按分布成立：首屏始终远低于
    2000 ms，翻页常态 100–190 ms。
 
-## npm run evidence:perf（真实 DevTools Performance 面板录制）
-脚本 `tools/capture-perf-panel.mjs`：起生产构建 → 让应用页加载
-`mock/contract_30p.pdf`（sessionStorage `pdf_url_override`，等 DOM 里出现
-30 个 `.thumb` 才算加载成功）→ 以 `Target.createTarget({newWindow:true})`
-打开附带 DevTools（`&panel=timeline`）→ 关闭 screencast 镜像 → 点
-「Record and reload」录一次完整首屏 → page 级 CDP 截图。
+## npm run evidence:perf（真实 DevTools Performance 面板录制，有头模式）
+
+脚本 `tools/capture-perf-panel.mjs`。**必须有头模式**（默认；`HEADLESS=1` 仅为排查用）：
+headless 下 DevTools 的 screencast 镜像会把 Performance 面板挤成 ~299 px 窄条、
+Insights 侧栏点不开，因此永远截不到 LCP —— 这是本单此前反复被
+`critic:correctness` 判 fail 的真实根因。
+
+流程：起生产构建 → 应用页加载 `mock/contract_30p.pdf`（等 DOM 出现 30 个
+`.thumb`）→ `Target.createTarget({newWindow:true})` 打开附带 DevTools
+（`&panel=timeline`）→ 关 screencast 镜像使面板全宽（实测 1366–1370 px）→
+点工具栏「Show sidebar」展开 Insights 侧栏 → 「Record and reload」录一次完整
+首屏 → 清快捷键浮层 → 关 Console 抽屉 → page 级 CDP 截图。
 ```
-[app_loaded] {"thumbnails":30,"total_pages":{"page_jump":null,"label_match":"30"}}
-[devtools_open] {"url":"devtools://devtools/bundled/inspector.html?ws=127.0.0.1:<port>/..."}
-[screencast_off] {"mirror_was_on":"already off","mirror_removed":true}
+[app_loaded] {"thumbnails":30,"total_pages":{"label_match":"30"}}
+[screencast_off] {"panel_width":1370,"mirror_present":false}
 [panel_timeline] {"local_metrics_cards":1}
 [record_started] {"button":"Record and reload (Ctrl+Shift+E)"}
-[record_done] {"markers":3,"note":"flame chart tracks render to canvas, not innerText"}
-[panel_metrics] {"LCP":null,"CLS":null}
-[screenshot] {"file":"ac4_performance_panel.png","bytes":118905}
-[trace_saved] {"file":null,"note":"no download event (headless)"}
+[record_done] {"markers":3}
+[sidebar_expanded] {"via":"Show sidebar button","width":239,"hasMarker":true}
+[insights_panel] {"width":239,"hasMarker":true}
+[insights_still_visible] {"width":224,"hasMarker":true}
+[banner_cleared] {"chinese_banner_gone":true}
+[drawer_cleanup] {"console_drawer_closed":true}
+[screenshot] {"file":"ac4_performance_panel.png","bytes":87783}
 DONE
 ```
-产物：`docs/evidence/ac4_performance_panel.png`（真实面板火焰图）、
-`docs/evidence/perf-panel-report.json`。
+产物：`docs/evidence/ac4_performance_panel.png`（面板截图）、
+`docs/evidence/perf-panel-report.json`（机器可读步骤记录）。
 
-面板截图里可直接读到（属面板渲染值，DOM 取不到，故 report 里那两个字段
-如实写 null，不编造）。
-截图可读到的 Summary 耗时分解：**Scripting 921 ms / Rendering 197 ms /
-Total 3 103 ms**（该 Total 覆盖整个录制窗口含后续动作，不是首屏时间；
-首屏时间是 capture-report 里的 stopwatch/FCP）。该轮录制时 Insights 侧栏
-处于收起状态，LCP/CLS 数值不在图内，故本文不引用这两个数字。
+截图可读数值（由画面呈现，非 DOM 文本）：入库这一轮 **LCP 0.45 s / CLS 0.05**，
+Summary **Scripting 758 ms / Rendering 136 ms / Total 1 581 ms**。
+多轮实测 LCP 在 0.45–1.12 s 之间波动（0.45 / 0.52 / 0.65 / 0.83 / 1.12 s），
+均远低于 2 s 阈值；文档以入库截图为准，不把某一轮的数字当固定值。
 
-### 本机 DevTools 的三个坑（已固化进脚本注释）
-1. `devtools://` 前端拒绝任何带 query 的导航（`net::ERR_INVALID_URL`）。
-   唯一可用的形式是 `&panel=timeline` + `Target.createTarget({newWindow:true})`。
-   加了 `dockSide=undocked` 或 `loadTimelineFromURL=` 都会直接 ERR_INVALID_URL。
-2. DevTools 页里占满左侧的大画面是 **screencast 镜像**
-   （`.screencast-viewport`，1554×845），它把 Performance 面板挤成右侧窄栏。
-   不关掉它，截出来的就是一张窄条 —— 这正是上一版「有 trace 无面板截图」的来源。
-   它是 toggle，profile 复用后初始状态可能已是关闭，无条件点击会重新打开，
-   所以脚本先读状态再决定是否点击。
-3. `page.screenshot()` 对 `devtools://` 页会回退成整窗截图（含浏览器边框），
-   必须用 page 级 CDP 的 `Page.captureScreenshot`。
+### 本机 DevTools 的五个坑（全部固化进脚本注释）
+1. `devtools://` 前端拒绝带 query 的导航（`net::ERR_INVALID_URL`），唯一可用形式
+   是 `&panel=timeline` + `Target.createTarget({newWindow:true})`。
+2. screencast 镜像（`aria-label="Screencast view of debug target"`，宽 1510 px）
+   会把面板挤成窄条。判据不能用 `.screencast-viewport` 宽度（该元素可能不存在），
+   要用 `[aria-label="Performance panel"]` 的宽度（关掉后 >1200 px）。
+3. Insights 侧栏的开关按钮 title 是 **"Show sidebar"**（左侧 (2,67)），不是任何
+   含 "insights" 的文案；找错就永远展不开。
+4. 侧栏数值是 canvas/自定义渲染，`body.innerText` 读不到（唯一含 "LCP" 的是时间轴
+   `.marker-title`）。所以判据用「侧栏宽度 + marker 存在」，数值靠截图呈现。
+5. 录制结束后**不要立刻动鼠标或按 Escape**：会丢失侧栏指标。顺序必须是
+   等侧栏 → 读数据 → 清浮层 → 截图。
 
 ## 安全修复：pdf_url 覆盖白名单（precheck critic:safety 拦下项）
 

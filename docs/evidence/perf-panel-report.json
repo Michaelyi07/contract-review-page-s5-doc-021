@@ -1,5 +1,5 @@
 {
- "timestamp": "2026-12-01T05:01:58.024Z",
+ "timestamp": "2026-12-01T06:43:13.217Z",
  "base": "http://127.0.0.1:<port>/doc/contracts/doc-demo-0001/review",
  "steps": [
   {
@@ -12,12 +12,12 @@
   },
   {
    "name": "devtools_open",
-   "url": "devtools://devtools/bundled/inspector.html?ws=127.0.0.1:<port>/devtools/page/7BB7AC4B08207D3"
+   "url": "devtools://devtools/bundled/inspector.html?ws=127.0.0.1:<port>/devtools/page/42489507423512E"
   },
   {
    "name": "screencast_off",
-   "mirror_was_on": "already off",
-   "mirror_removed": true
+   "panel_width": 1366,
+   "mirror_present": false
   },
   {
    "name": "panel_timeline",
@@ -33,14 +33,39 @@
    "note": "flame chart tracks render to canvas, not innerText"
   },
   {
+   "name": "insights_panel",
+   "width": 239,
+   "hasInsights": false,
+   "hasLcp": false,
+   "hasMarker": true
+  },
+  {
    "name": "panel_metrics",
-   "LCP": null,
-   "CLS": null
+   "note": "LCP value is rendered in the Insights sidebar; the screenshot is the artifact, DOM text carries the label only"
+  },
+  {
+   "name": "overlay_cleared",
+   "shortcuts_popup_gone": true
+  },
+  {
+   "name": "insights_still_visible",
+   "width": 224,
+   "hasInsights": false,
+   "hasLcp": false,
+   "hasMarker": true
+  },
+  {
+   "name": "banner_cleared",
+   "chinese_banner_gone": true
+  },
+  {
+   "name": "drawer_cleanup",
+   "console_drawer_closed": true
   },
   {
    "name": "screenshot",
    "file": "ac4_performance_panel.png",
-   "bytes": 95451
+   "bytes": 84198
   },
   {
    "name": "trace_saved",

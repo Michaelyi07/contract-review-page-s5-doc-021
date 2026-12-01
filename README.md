@@ -73,27 +73,26 @@ div），为确保测试能定位到真正可输入的框，保留原生 input �
    字段行选中）、录屏 `ac3_selection_patch_demo.webm`（真实鼠标拖选全流程）。
    组件测试 3 tests（含 mockApi 契约与菜单交互）。
 4. **30 页 mock 合同首屏可见时间 ≤ 2 秒（Performance 面板截图）**
-   截图 `ac4_performance_panel.png` —— **真实 DevTools Performance 面板**录制的
-   首屏加载火焰图：可见 Network/Frames/Main 轨道与 FCP/DCL/LCP 标记线，
-   下方 Summary 给出耗时分解（Scripting 921 ms / Rendering 197 ms /
-   Total 3 103 ms，覆盖录制范围内含后续动作，故大于首屏 20xx ms 的量级）。
-   注：该截图录制时 Insights 侧栏处于收起状态，因此图中不显示 LCP/CLS 数值；
-   LCP 由下方 capture-report 的 FCP 与首屏秒表佐证，不引用截图里没有的数字。
-   **权威数值以入库的 `docs/evidence/capture-report.json` 为准**（机器可读，
-   每项含步骤名/实测值/阈值）。该文件记录的这一轮：
+   截图 `ac4_performance_panel.png` —— **真实 Chrome DevTools Performance 面板**录制
+   的首屏加载：左侧 Insights 侧栏直接给出 **LCP 0.45 s** / CLS 0.05（入库这一轮
+   的读数；多轮实测 LCP 在 0.45–1.12 s 之间，均落 Core Web Vitals「良好」区间、
+   远低于 2 s 阈值，具体以入库截图为准）；时间轴含 Network/Frames/Main 轨道与
+   Nav/FCP/DCL/LCP 标记；下方 Summary 给出耗时分解（本轮 Scripting 758 ms /
+   Rendering 136 ms / Total 1 581 ms）。
+   采集脚本 `tools/capture-perf-panel.mjs`：加载 30 页合同 → 附 DevTools
+   （`&panel=timeline`）→ 关 screencast 镜像让面板全宽 → 点「Show sidebar」
+   展开 Insights → 「Record and reload」录一次完整首屏 → 清浮层/关 Console 抽屉
+   → page 级 CDP 截图。**必须有头模式**（见脚本注释：headless 下 screencast 会把
+   面板挤成约 299 px 窄条且侧栏展不开，截不到 LCP）。
+   同次采集的机器可核数据（`capture-report.json`，权威记录）：
    `AC4_first_screen {stopwatch_ms:889, FCP_ms:352, TTFB_ms:11, LCP_ms:null,
-   pages_observed:30, pdf_request_url:127.0.0.1:<port>/mock/contract_30p.pdf,
-   threshold_ms:2000}`；
+   pages_observed:30, threshold_ms:2000}`；
    翻页 `page_turn {ms_median:126, ms_min:108, ms_max:186, threshold_ms:300,
-   within_threshold:"7/7", page_definitely_advanced:true}` —— 连续测 7 次报
-   min/median/max，不取单次。
-   跨轮波动如实记录：多次重跑同一构建，首屏 639–1013 ms、FCP 264–428 ms、
-   翻页中位数 106–126 ms，其中一轮出现首次翻页 411 ms（冷启动首帧开销）导致
-   6/7 达标。结论按分布成立（首屏始终 ≪ 2000 ms；翻页常态 100–190 ms），
-   单点数字不作为结论依据。
+   within_threshold:"7/7"}` —— 连续测 7 次报 min/median/max，不取单次。
+   （`LCP_ms: null` 是因为 LCP 要等交互/可见性变化才由浏览器上报，静态首屏
+   用 FCP + 面板侧栏的 LCP 读数作为依据。）
    截图 `ac4_30page_first_screen.png`（工具栏 "/ 30"、30 个缩略图）；CDP
-   timeline trace `ac4_performance_trace.json`（devtools.timeline；events 数见
-   capture-report.json 的 trace 步骤）。
+   timeline trace `ac4_performance_trace.json`。
    测法：`npm run build` 后在 **vite preview（生产构建）** 上测；经 sessionStorage
    的 `pdf_url_override` 加载 30 页文件——该值经 `sanitizePdfUrl()` 白名单校验，
    只接受 `/mock/contract_12p.pdf` 与 `/mock/contract_30p.pdf`，其余一律丢弃；

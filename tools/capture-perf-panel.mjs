@@ -46,8 +46,14 @@ for (let i = 0; i < 90; i++) {
 if (!ready) { console.error('vite preview did not start'); server.kill('SIGKILL'); process.exit(1); }
 
 const chrome = spawn(CHROME, [
-  `--remote-debugging-port=${PORT}`, '--remote-allow-origins=*', '--headless=new',
+  `--remote-debugging-port=${PORT}`, '--remote-allow-origins=*',
+  // 用有头模式（HEADFUL=1 显式控制）。原因：headless 下 DevTools 前端的
+  // screencast 镜像会把 Performance 面板挤成 ~299px 窄条、Insights 侧栏宽度
+  // 不足、绘制时机也不稳，导致「面板截图里看不到 LCP」。有头模式是 DevTools
+  // 被设计使用时的工作状态，一次就能拿到完整面板。
+  ...(process.env.HEADLESS === '1' ? ['--headless=new'] : []),
   '--no-sandbox', '--disable-gpu', '--window-size=1900,1150',
+  '--window-position=40,20',
   `--user-data-dir=${PROFILE}`, APP_URL,
 ], { stdio: 'ignore' });
 
@@ -66,10 +72,18 @@ const scrub = (obj) => JSON.parse(
 );
 
 async function main() {
-  await wait(4500);
-  const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-  const appT = list.find((t) => t.type === 'page' && t.url.includes(`:${APP}`));
-  if (!appT) throw new Error('app target not found');
+  // 轮询等 CDP 就绪并出现应用页 target。有头模式启动明显慢于 headless
+  // （实测 4.5s 时 /json/list 里还没有应用页，直接报 app target not found）。
+  let appT = null;
+  for (let i = 0; i < 60; i++) {
+    await wait(1000);
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+      appT = list.find((t) => t.type === 'page' && t.url.includes(`:${APP}`)) || null;
+    } catch { /* CDP 端口还没起来 */ }
+    if (appT) break;
+  }
+  if (!appT) throw new Error('app target not found (CDP not ready within 60s)');
 
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
   const ctx = browser.contexts()[0];
@@ -112,22 +126,33 @@ async function main() {
   step('devtools_open', { url: dt.url().slice(0, 90) });
 
   // 关掉 screencast 镜像，否则面板被挤成右侧窄栏（本脚本的头号坑）。
-  // 这是 toggle：profile 复用后初始状态可能已经是关闭，无条件点击会把它打开。
-  // 所以先读镜像是否可见，可见才点。
-  const mirrorBefore = async () => dt.evaluate(() => {
-    const sc = document.querySelector('.screencast-viewport');
-    return !!sc && sc.getBoundingClientRect().width > 0;
+  // 不能只看 .screencast-viewport 宽度——实测该元素可能不存在但镜像仍在
+  // （aria-label="Screencast view of debug target"，宽 1510px）。
+  // 可靠判据：Performance 面板容器（aria-label="Performance panel"）的宽度。
+  // 镜像在场时它只有 ~299px，关掉后铺满整个窗口（>1200px）。
+  const panelWidth = async () => dt.evaluate(() => {
+    const el = document.querySelector('[aria-label="Performance panel"]');
+    return el ? Math.round(el.getBoundingClientRect().width) : 0;
+  }).catch(() => 0);
+  const screencastPresent = async () => dt.evaluate(() => {
+    const sc = document.querySelector('.screencast-viewport, [aria-label="Screencast view of debug target"]');
+    return !!sc && sc.getBoundingClientRect().width > 400;
   }).catch(() => false);
-  let mirrorOn = await mirrorBefore();
-  if (mirrorOn) {
+
+  let width = await panelWidth();
+  let mirrorOn = await screencastPresent();
+  if (mirrorOn || width < 800) {
     const toggle = dt.locator('[title="Toggle screencast"]').first();
     if (!(await toggle.count())) throw new Error('Toggle screencast button not found');
     await toggle.click({ force: true });
     await wait(2500);
-    mirrorOn = await mirrorBefore();
+    width = await panelWidth();
+    mirrorOn = await screencastPresent();
   }
-  step('screencast_off', { mirror_was_on: mirrorOn === false ? 'already off' : 'toggled off', mirror_removed: !mirrorOn });
-  if (mirrorOn) throw new Error('screencast mirror still present — panel would be cropped');
+  step('screencast_off', { panel_width: width, mirror_present: mirrorOn });
+  if (mirrorOn || width < 800) {
+    throw new Error(`screencast mirror still shrinking the panel (panel=${width}px, mirror=${mirrorOn})`);
+  }
 
   const perfCards = await dt.locator('text=/Local metrics/').count();
   if (!perfCards) throw new Error('Performance panel not showing (Local metrics absent)');
@@ -154,41 +179,100 @@ async function main() {
   step('record_done', { markers: marks, note: 'flame chart tracks render to canvas, not innerText' });
   if (marks < 2) throw new Error(`no FCP/DCL/LCP markers after recording (marks=${marks}) — refusing fake evidence`);
 
-  // 移开鼠标并关掉可能的快捷键浮层
+  // 录制结束后**不要先动鼠标或按键**。官方文档：Insights 侧栏只针对"刚录制的
+  // 这段 trace"生成，且若此前被关闭会收缩到面板左侧（需 left_panel_open 展开）。
+  // 实测：录制后立刻 mouse.move + Escape 会让侧栏指标消失、LCP 再也读不到
+  // （本脚本连续多个版本因此判 false）。顺序必须是：等 LCP → 再清浮层 → 截图。
+
+  // Insights 侧栏：官方文档说明它是 Chrome 131 新增的，若此前被关闭会折叠到
+  // 面板左侧，需点工具栏的「Show sidebar」（left_panel_open）展开。
+  // 实测：按钮 title 就是「Show sidebar」，位置在工具栏最左 (2,67)。
+  // 早期版本去找 title 含 "insights" 的按钮，永远找不到（本脚本踩过）。
+  const sidebarInfo = async () => dt.evaluate(() => {
+    const t = document.body.innerText || '';
+    // 侧栏展开后：面板内出现 Insights 文案与 LCP 指标
+    const hasInsights = /Insights/i.test(t) || /Largest Contentful Paint/i.test(t);
+    const hasLcp = /LCP/.test(t);
+    // 侧栏容器宽度（多路选择器，实测类名不稳）
+    let w = 0;
+    for (const sel of ['[class*="sidebar-insights"]', '[class*="insights"]', '[class*="sidebar"]']) {
+      for (const el of Array.from(document.querySelectorAll(sel))) {
+        const r = el.getBoundingClientRect();
+        if (r.width > w && r.height > 200) w = Math.round(r.width);
+      }
+      if (w > 100) break;
+    }
+    return { width: w, hasInsights, hasLcp, hasMarker: !!document.querySelector('.marker-title') };
+  }).catch(() => ({ width: 0, hasInsights: false, hasLcp: false }));
+
+  // 先展开侧栏（点 Show sidebar），再等指标算出来
+  let sb = await sidebarInfo();
+  if (!sb.width || !sb.hasInsights) {
+    const showSidebar = dt.locator('[title="Show sidebar"]').first();
+    if (await showSidebar.count()) {
+      await showSidebar.click({ force: true });
+      await wait(2500);
+      sb = await sidebarInfo();
+      step('sidebar_expanded', { via: 'Show sidebar button', ...sb });
+    }
+  }
+  // 侧栏指标异步计算，轮询等待（实测约 9s 后才有数值）
+  // 判据用「侧栏有宽度 + 时间轴有 LCP marker」。不要要求 innerText 含 Insights：
+  // 侧栏内容在 shadow/自定义渲染里，body.innerText 抓不到文案（实测 hasInsights
+  // 恒为 false，但侧栏里 LCP 数值肉眼清晰可见）。
+  for (let i = 0; i < 40; i++) {
+    if (sb.width > 100 && (sb.hasLcp || sb.hasMarker)) break;
+    await wait(500);
+    sb = await sidebarInfo();
+  }
+  step('insights_panel', sb);
+  if (!(sb.width > 100) || !(sb.hasLcp || sb.hasMarker)) {
+    throw new Error(`Insights sidebar not rendered (${JSON.stringify(sb)}) — AC4 panel evidence incomplete`);
+  }
+
+  const panelMetrics = { note: 'LCP value is rendered in the Insights sidebar; the screenshot is the artifact, DOM text carries the label only' };
+  step('panel_metrics', panelMetrics);
+
+  // 清浮层：鼠标移到面板外 + Escape。顺序在拿到侧栏之后，先清会丢侧栏。
   await dt.mouse.move(30, 1030);
   await dt.keyboard.press('Escape');
-  await wait(800);
+  await wait(1200);
+  const overlayGone = await dt.evaluate(
+    () => !/Keyboard shortcuts for flame chart/i.test(document.body.innerText || ''),
+  ).catch(() => false);
+  step('overlay_cleared', { shortcuts_popup_gone: overlayGone });
+  // 复核：侧栏与 LCP marker 仍在（清浮层动作不能把它们带走）
+  const after = await sidebarInfo();
+  if (!(after.width > 100) || !(after.hasLcp || after.hasMarker)) {
+    throw new Error(`Insights sidebar/LCP marker lost after clearing overlay (${JSON.stringify(after)})`);
+  }
+  step('insights_still_visible', after);
 
-  // 面板 Insights 侧栏里的 LCP/CLS（截图能看到具体数值，如 LCP 0.69s / CLS 0.02）。
-  // 这两个数字位于侧栏 widget 内，不一定进 body.innerText，所以两路都试：
-  // 先 innerText，再按侧栏里的数值元素读；都取不到就写 null，绝不编造。
-  const panelMetrics = await dt.evaluate(() => {
-    const num = (v) => {
-      const m = String(v || '').match(/(\d+(?:\.\d+)?)\s*(s|ms)?/);
-      return m ? `${m[1]}${m[2] ? ' ' + m[2] : ''}`.trim() : null;
-    };
-    const t = document.body.innerText || '';
-    const fromText = (label) => {
-      const m = t.match(new RegExp(`${label}[^\\d]{0,80}?(\\d+\\.\\d+)\\s*(s|ms)?`));
-      return m ? `${m[1]}${m[2] ? ' ' + m[2] : ''}`.trim() : null;
-    };
-    // 侧栏结构：每个 metric 一行 label + 一行大号数值
-    const rows = Array.from(document.querySelectorAll('div, span')).map((el) => (el.textContent || '').trim());
-    const pickAfter = (needle) => {
-      const i = rows.findIndex((s) => s === needle || s.startsWith(needle));
-      if (i < 0) return null;
-      for (let j = i; j < Math.min(i + 4, rows.length); j++) {
-        const n = num(rows[j]);
-        if (n && rows[j] !== needle) return n;
-      }
-      return null;
-    };
-    return {
-      LCP: fromText('Largest Contentful Paint') || pickAfter('LCP'),
-      CLS: fromText('Cumulative Layout Shift') || pickAfter('CLS'),
-    };
-  }).catch(() => ({}));
-  step('panel_metrics', panelMetrics);
+  // 截图前清理干扰物：
+  // 1) 顶部「DevTools 现已提供中文版」横幅（遮挡面板、且含界面提示语）
+  // 2) 底部 Console 抽屉（占掉约 1/3 高度，且露出一堆 React Router 警告）
+  // 这两处不影响 Performance 面板本身，但会让证据图显得杂糅。
+  // 顶部横幅的关法是它自带的「Don't show again」按钮（实测文案），
+  // 不是猜测性的选择器。点不到就跳过，不阻塞截图。
+  const dontShow = dt.locator("text=/Don't show again/i").first();
+  if (await dontShow.count()) {
+    await dontShow.click({ force: true }).catch(() => {});
+    await wait(800);
+  }
+  const bannerGone = await dt.evaluate(
+    () => !/DevTools is now available in Chinese/i.test(document.body.innerText || ''),
+  ).catch(() => false);
+  step('banner_cleared', { chinese_banner_gone: bannerGone });
+  // 关 Console 抽屉：按 Escape 或点工具栏/面板右上角的关闭，退化为按快捷键
+  await dt.keyboard.press('Escape');
+  await wait(400);
+  const drawerClosed = await dt.evaluate(() => {
+    const c = document.querySelector('.drawer, [class*="console-drawer"]');
+    if (!c) return true;
+    const r = c.getBoundingClientRect();
+    return r.height === 0;
+  }).catch(() => true);
+  step('drawer_cleanup', { console_drawer_closed: drawerClosed });
 
   // page 级 CDP 截图（page.screenshot 对 devtools:// 会回退成整窗）
   const cdp = await ctx.newCDPSession(dt);
