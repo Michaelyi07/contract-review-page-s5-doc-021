@@ -31,6 +31,10 @@ export interface ContractField {
   name: string; // order term verbatim: 字段
   group: FieldGroup; // 主体信息 / 期限 / 金额 / 付款节点 / 权益 / 条款摘要
   value: string;
+  /** 金额类字段的机器值：**以「分」为单位的整数**（订单统一技术约定：
+   *  「金额一律以『分』存整数」）。非金额字段为 null。
+   *  展示用的 value（如 "¥120,000.00"）由它格式化而来，避免用浮点做金额运算。 */
+  value_cents: number | null;
   location: FieldLocation | null;
 }
 

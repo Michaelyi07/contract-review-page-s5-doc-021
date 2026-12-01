@@ -14,7 +14,7 @@ J / K 上下切换字段。**所有数据均为虚构**，无真实客户名称�
 
 ```bash
 npm install
-npm run test      # Vitest 25 tests (AC1/AC2/AC3 + J/K + 缩放翻页 + TDesign/路由/缩略图 + 选区换算 + pdf_url 白名单)
+npm run test      # Vitest 30 tests (AC1/AC2/AC3 + J/K + 缩放翻页 + TDesign/路由/缩略图 + 选区换算 + pdf_url 白名单)
 npm run build     # tsc --noEmit && vite build
 npm run dev       # 本地 4181 端口（见 vite.config.ts）
 npm run evidence  # 一条命令产出全部证据：AC1/AC2 录屏+截图、AC4 首屏计时+trace+Performance 面板截图（先 npm run build；AC4 在 vite preview 生产构建上测）
@@ -74,20 +74,20 @@ div），为确保测试能定位到真正可输入的框，保留原生 input �
    组件测试 3 tests（含 mockApi 契约与菜单交互）。
 4. **30 页 mock 合同首屏可见时间 ≤ 2 秒（Performance 面板截图）**
    截图 `ac4_performance_panel.png` —— **真实 Chrome DevTools Performance 面板**录制
-   的首屏加载：左侧 Insights 侧栏直接给出 **LCP 0.46 s** / CLS 0.05（入库这一轮
+   的首屏加载：左侧 Insights 侧栏直接给出 **LCP 0.53 s** / CLS 0.05（入库这一轮
    的读数；多轮实测 LCP 在 0.45–1.12 s 之间，均落 Core Web Vitals「良好」区间、
    远低于 2 s 阈值，具体以入库截图为准）；时间轴含 Network/Frames/Main 轨道与
-   Nav/FCP/DCL/LCP 标记；下方 Summary 给出耗时分解（本轮 Scripting 781 ms /
-   Rendering 150 ms / Total 1 665 ms）。
+   Nav/FCP/DCL/LCP 标记；下方 Summary 给出耗时分解（本轮 Scripting 774 ms /
+   Rendering 141 ms / Total 1 706 ms）。
    采集脚本 `tools/capture-perf-panel.mjs`：加载 30 页合同 → 附 DevTools
    （`&panel=timeline`）→ 关 screencast 镜像让面板全宽 → 点「Show sidebar」
    展开 Insights → 「Record and reload」录一次完整首屏 → 清浮层/关 Console 抽屉
    → page 级 CDP 截图。**必须有头模式**（见脚本注释：headless 下 screencast 会把
    面板挤成约 299 px 窄条且侧栏展不开，截不到 LCP）。
    同次采集的机器可核数据（`capture-report.json`，权威记录）：
-   `AC4_first_screen {stopwatch_ms:979, FCP_ms:392, TTFB_ms:10, LCP_ms:null,
+   `AC4_first_screen {stopwatch_ms:820, FCP_ms:336, TTFB_ms:13, LCP_ms:null,
    pages_observed:30, threshold_ms:2000}`；
-   翻页 `page_turn {ms_median:100, ms_min:83, ms_max:209, threshold_ms:300,
+   翻页 `page_turn {ms_median:108, ms_min:90, ms_max:253, threshold_ms:300,
    within_threshold:"7/7"}` —— 连续测 7 次报 min/median/max，不取单次。
    （`LCP_ms: null` 是因为 LCP 要等交互/可见性变化才由浏览器上报，静态首屏
    用 FCP + 面板侧栏的 LCP 读数作为依据。）

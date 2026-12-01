@@ -8,9 +8,10 @@
 ```
  ✓ tests/selectionToBboxes.test.ts (7 tests)
  ✓ tests/acceptance.test.tsx (18 tests)
+ ✓ tests/ac3_patch_dispatch.test.tsx (5 tests)
 
  Test Files  2 passed (2)
-      Tests  25 passed (25)
+      Tests  30 passed (30)
 ```
 无 `Unhandled Errors`。（此前版本有 1 条未处理 rejection：`docReviewData` 只
 `.then` 不 `.catch`，未知路由 id 会静默失败。已改为渲染 `review-error` 状态，
@@ -102,9 +103,9 @@ DONE
 产物：`docs/evidence/ac4_performance_panel.png`（面板截图）、
 `docs/evidence/perf-panel-report.json`（机器可读步骤记录）。
 
-截图可读数值（由画面呈现，非 DOM 文本）：入库这一轮 **LCP 0.46 s / CLS 0.05**，
-Summary **Scripting 781 ms / Rendering 150 ms / Total 1 665 ms**。
-多轮实测 LCP 在 0.45–1.12 s 之间波动（0.45 / 0.46 / 0.52 / 0.64 / 0.65 / 0.83 / 1.12 s），
+截图可读数值（由画面呈现，非 DOM 文本）：入库这一轮 **LCP 0.53 s / CLS 0.05**，
+Summary **Scripting 774 ms / Rendering 141 ms / Total 1 706 ms**。
+多轮实测 LCP 在 0.45–1.12 s 之间波动（0.45 / 0.46 / 0.52 / 0.53 / 0.64 / 0.65 / 0.83 / 1.12 s），
 均远低于 2 s 阈值；文档以入库截图为准，不把某一轮的数字当固定值。
 
 ### 本机 DevTools 的五个坑（全部固化进脚本注释）
