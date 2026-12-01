@@ -10,14 +10,6 @@ import mockData from '../mock/doc_review_data.json';
 
 export async function docReviewData(): Promise<DocReviewData> {
   // Swap point: fetch(`/api/v1/documents/${id}/review-data`)
-  // Runtime override (used by perf evidence to load the 30-page file):
-  //   sessionStorage.setItem('pdf_url_override', '/mock/contract_30p.pdf')
-  const override = typeof sessionStorage !== 'undefined'
-    ? sessionStorage.getItem('pdf_url_override')
-    : null;
-  if (override) {
-    return { ...(mockData as unknown as DocReviewData), pdf_url: override };
-  }
   return mockData as unknown as DocReviewData;
 }
 
